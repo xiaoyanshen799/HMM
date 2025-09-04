@@ -1,0 +1,67 @@
+### Root
+GET http://localhost:8000/
+
+### Discover GET
+GET http://localhost:8000/discover?market=mp_clients&region=us-east-1&data.bundled=true&capabilities.apis.control=mqtt&limit=5
+
+### Discover POST
+POST http://localhost:8000/discover
+Content-Type: application/json
+
+{
+  "filter": {"and": [
+    {"eq":["market","mp_clients"]},
+    {"in":["region", ["us-east-1","us-west-2"]]},
+    {"gte":["capabilities.compute.vcpus", 4]},
+    {"eq":["capabilities.apis.control","mqtt"]}
+  ]},
+  "limit": 10
+}
+
+### Evaluate
+POST http://localhost:8000/evaluate
+Content-Type: application/json
+
+{
+  "filters": {"market":"mp_clients"},
+  "sort": [
+    {"by":"pricing.dimensions[name=compute.on_demand].price","order":"asc"},
+    {"by":"capabilities.compute.vcpus","order":"desc"}
+  ],
+  "topk": 5
+}
+
+### Match (SLO)
+POST http://localhost:8000/match
+Content-Type: application/json
+
+{
+  "task":"fl",
+  "requirements":{
+    "clients_needed":12,
+    "region_allow":["us-east-1"],
+    "slo":{"p95_ms":1500},
+    "data":{"bundled_required":true, "modality":["image","video"]}
+  }
+}
+
+### Match (large allocation)
+POST http://localhost:8000/match
+Content-Type: application/json
+
+{
+  "task":"fl",
+  "requirements":{
+    "clients_needed":1200,
+    "region_allow":["us-east-1"],
+    "data":{"bundled_required":true}
+  }
+}
+
+### Contract (paste from a previous /match)
+POST http://localhost:8000/contract
+Content-Type: application/json
+
+{
+  "bundle_id": "B1234"
+}

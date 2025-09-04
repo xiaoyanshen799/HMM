@@ -1,0 +1,414 @@
+[
+	{
+		"offer_id": "edge-us-tx-001",
+		"market": "mp_clients",
+		"provider": "azure",
+		"product": "fl_client",
+		"region": "us-east-1",
+		"zone": "use1-az1",
+		"location": {"type": "edge_site", "city": "Austin", "iso_subdivision": "US-TX"},
+		"os_image": {"name": "Ubuntu 22.04", "id": "img-ubuntu-2204", "arch": "x86_64"},
+		"capabilities": {
+			"role": "fl_client",
+			"compute": {"vcpus": 4, "memory_gib": 8, "clock_rate": 2.0},
+			"storage": {"type": "ssd", "size_gib": 64, "iops": 3000, "throughput_mb_s": 250},
+			"network": {"perf_tier": "high", "max_bandwidth_gbps": 1.0, "link": "5g"},
+			"limits": {"max_clients": 1, "max_rounds": 500, "max_instances": 500},
+			"apis": {"control": "mqtt", "auth": "jwt"}
+		},
+		"data": {
+			"bundled": true,
+			"assets": [
+				{"asset_id": "edge-video-001", "modality": "video", "stats": {"records": 120000, "size_gb": 350, "avg_item_bytes": 30000}, "access": {"method": "mqtt", "endpoint": "mqtts://edge1", "format": "mp4"}, "residency": "US", "license": "first_party"}
+			],
+			"preprocessing": ["resize", "sample", "anonymize"],
+			"retention_days": 14
+		},
+		"purchase_options": ["on_demand", "subscription"],
+		"pricing": {"currency": "USD", "dimensions": [
+			{"name": "compute.on_demand", "unit": "hour", "price": 0.05},
+			{"name": "subscription.month", "unit": "month", "price": 399},
+			{"name": "data.egress_overage", "unit": "gb", "price": 0.08}
+		], "free_tier_eligible": false},
+		"availability": {"stock": "available", "lead_time_days": 0},
+		"links": {"console_url": "https://provider/console/edge1", "docs_url": "https://provider/docs/edge"},
+		"version": "2025-08-01T00:00:00Z"
+	},
+	{
+		"offer_id": "edge-us-va-007",
+		"market": "mp_clients",
+		"provider": "azure",
+		"product": "fl_client",
+		"region": "us-east-1",
+		"zone": "use1-az2",
+		"location": {"type": "edge_site", "city": "Richmond", "iso_subdivision": "US-VA"},
+		"os_image": {"name": "Ubuntu 22.04", "id": "img-ubuntu-2204", "arch": "x86_64"},
+		"capabilities": {
+			"role": "fl_client",
+			"compute": {"vcpus": 2, "memory_gib": 4, "clock_rate": 2.2},
+			"storage": {"type": "ssd", "size_gib": 64, "iops": 2000, "throughput_mb_s": 220},
+			"network": {"perf_tier": "moderate", "max_bandwidth_gbps": 0.5, "link": "5g"},
+			"limits": {"max_clients": 1, "max_rounds": 300, "max_instances": 400},
+			"apis": {"control": "mqtt", "auth": "jwt"}
+		},
+		"data": {
+			"bundled": true,
+			"assets": [
+				{"asset_id": "edge-image-007", "modality": "image", "stats": {"records": 90000, "size_gb": 170, "avg_item_bytes": 20000}, "access": {"method": "mqtt", "endpoint": "mqtts://edge2", "format": "jpg"}, "residency": "US", "license": "first_party"}
+			],
+			"preprocessing": ["resize"],
+			"retention_days": 14
+		},
+		"purchase_options": ["on_demand"],
+		"pricing": {"currency": "USD", "dimensions": [
+			{"name": "compute.on_demand", "unit": "hour", "price": 0.035}
+		], "free_tier_eligible": true},
+		"availability": {"stock": "limited", "lead_time_days": 0},
+		"links": {"console_url": "https://provider/console/edge2", "docs_url": "https://provider/docs/edge"},
+		"version": "2025-08-01T00:00:00Z"
+	},
+	{
+		"offer_id": "edge-us-ca-010",
+		"market": "mp_clients",
+		"provider": "telco",
+		"product": "fl_client",
+		"region": "us-west-2",
+		"zone": "usw2-az1",
+		"location": {"type": "edge_site", "city": "San Jose", "iso_subdivision": "US-CA"},
+		"os_image": {"name": "Ubuntu 22.04", "id": "img-ubuntu-2204", "arch": "x86_64"},
+		"capabilities": {
+			"role": "fl_client",
+			"compute": {"vcpus": 8, "memory_gib": 16, "clock_rate": 2.6},
+			"storage": {"type": "ssd", "size_gib": 128, "iops": 6000, "throughput_mb_s": 500},
+			"network": {"perf_tier": "high", "max_bandwidth_gbps": 2.0, "link": "5g"},
+			"limits": {"max_clients": 1, "max_rounds": 800, "max_instances": 1000},
+			"apis": {"control": "mqtt", "auth": "jwt"}
+		},
+		"data": {
+			"bundled": false
+		},
+		"purchase_options": ["on_demand", "spot"],
+		"pricing": {"currency": "USD", "dimensions": [
+			{"name": "compute.on_demand", "unit": "hour", "price": 0.07}
+		], "free_tier_eligible": false},
+		"availability": {"stock": "available", "lead_time_days": 0},
+		"links": {"console_url": "https://telco.example/console/edge-sj", "docs_url": "https://telco.example/docs"},
+		"version": "2025-08-01T00:00:00Z"
+	},
+	{
+		"offer_id": "edge-de-fr-003",
+		"market": "mp_clients",
+		"provider": "vendorX",
+		"product": "fl_client",
+		"region": "eu-central-1",
+		"zone": "euc1-az1",
+		"location": {"type": "edge_site", "city": "Frankfurt", "iso_subdivision": "DE-HE"},
+		"os_image": {"name": "Ubuntu 22.04", "id": "img-ubuntu-2204", "arch": "x86_64"},
+		"capabilities": {
+			"role": "fl_client",
+			"compute": {"vcpus": 4, "memory_gib": 8, "clock_rate": 2.4},
+			"storage": {"type": "ssd", "size_gib": 64, "iops": 3000, "throughput_mb_s": 250},
+			"network": {"perf_tier": "moderate", "max_bandwidth_gbps": 1.0, "link": "ethernet"},
+			"limits": {"max_clients": 1, "max_rounds": 600, "max_instances": 300},
+			"apis": {"control": "mqtt", "auth": "jwt"}
+		},
+		"data": {
+			"bundled": true,
+			"assets": [
+				{"asset_id": "edge-fr-cctv-003", "modality": "image", "stats": {"records": 60000, "size_gb": 120, "avg_item_bytes": 15000}, "access": {"method": "http", "endpoint": "https://edge.fr/data", "format": "jpg"}, "residency": "EU", "license": "first_party"}
+			]
+		},
+		"purchase_options": ["on_demand"],
+		"pricing": {"currency": "EUR", "dimensions": [
+			{"name": "compute.on_demand", "unit": "hour", "price": 0.06}
+		]},
+		"availability": {"stock": "available", "lead_time_days": 0},
+		"links": {"console_url": "https://vendorx.eu/console/edge-fr", "docs_url": "https://vendorx.eu/docs"},
+		"version": "2025-08-01T00:00:00Z"
+	},
+	{
+		"offer_id": "edge-sg-01",
+		"market": "mp_clients",
+		"provider": "gcp",
+		"product": "fl_client",
+		"region": "ap-southeast-1",
+		"zone": "apse1-a",
+		"location": {"type": "edge_site", "city": "Singapore", "iso_subdivision": "SG-01"},
+		"os_image": {"name": "Ubuntu 22.04", "id": "img-ubuntu-2204", "arch": "arm64"},
+		"capabilities": {
+			"role": "fl_client",
+			"compute": {"vcpus": 4, "memory_gib": 8, "clock_rate": 2.8},
+			"storage": {"type": "ssd", "size_gib": 64, "iops": 4000, "throughput_mb_s": 350},
+			"network": {"perf_tier": "high", "max_bandwidth_gbps": 1.5, "link": "5g"},
+			"limits": {"max_clients": 1, "max_rounds": 400, "max_instances": 800},
+			"apis": {"control": "mqtt", "auth": "jwt"}
+		},
+		"data": {"bundled": false},
+		"purchase_options": ["on_demand", "subscription"],
+		"pricing": {"currency": "USD", "dimensions": [
+			{"name": "compute.on_demand", "unit": "hour", "price": 0.055}
+		], "free_tier_eligible": false},
+		"availability": {"stock": "limited", "lead_time_days": 0},
+		"links": {"console_url": "https://console.cloud.google.com", "docs_url": "https://cloud.google.com/docs"},
+		"version": "2025-08-01T00:00:00Z"
+	},
+	{
+		"offer_id": "edge-jp-tokyo-02",
+		"market": "mp_clients",
+		"provider": "gcp",
+		"product": "fl_client",
+		"region": "ap-northeast-1",
+		"zone": "apne1-b",
+		"location": {"type": "edge_site", "city": "Tokyo", "iso_subdivision": "JP-13"},
+		"os_image": {"name": "Ubuntu 22.04", "id": "img-ubuntu-2204", "arch": "x86_64"},
+		"capabilities": {
+			"role": "fl_client",
+			"compute": {"vcpus": 2, "memory_gib": 4, "clock_rate": 2.3},
+			"storage": {"type": "ssd", "size_gib": 32, "iops": 1500, "throughput_mb_s": 180},
+			"network": {"perf_tier": "low", "max_bandwidth_gbps": 0.3, "link": "ethernet"},
+			"limits": {"max_clients": 1, "max_rounds": 200, "max_instances": 200},
+			"apis": {"control": "mqtt", "auth": "jwt"}
+		},
+		"data": {
+			"bundled": true,
+			"assets": [
+				{"asset_id": "jp-retail-02", "modality": "tabular", "stats": {"records": 2000000, "size_gb": 50, "avg_item_bytes": 200}, "access": {"method": "http", "endpoint": "https://edge.jp/data", "format": "parquet"}, "residency": "JP", "license": "first_party"}
+			]
+		},
+		"purchase_options": ["on_demand"],
+		"pricing": {"currency": "JPY", "dimensions": [
+			{"name": "compute.on_demand", "unit": "hour", "price": 9.5}
+		]},
+		"availability": {"stock": "available", "lead_time_days": 0},
+		"links": {"console_url": "https://cloud.google.com/console", "docs_url": "https://cloud.google.com/docs"},
+		"version": "2025-08-01T00:00:00Z"
+	},
+	{
+		"offer_id": "edge-br-sp-01",
+		"market": "mp_clients",
+		"provider": "vendorX",
+		"product": "fl_client",
+		"region": "sa-east-1",
+		"zone": "sae1-az1",
+		"location": {"type": "edge_site", "city": "Sao Paulo", "iso_subdivision": "BR-SP"},
+		"os_image": {"name": "Ubuntu 22.04", "id": "img-ubuntu-2204", "arch": "x86_64"},
+		"capabilities": {
+			"role": "fl_client",
+			"compute": {"vcpus": 4, "memory_gib": 8, "clock_rate": 2.1},
+			"storage": {"type": "ssd", "size_gib": 64, "iops": 2500, "throughput_mb_s": 200},
+			"network": {"perf_tier": "moderate", "max_bandwidth_gbps": 0.8, "link": "ethernet"},
+			"limits": {"max_clients": 1, "max_rounds": 400, "max_instances": 350},
+			"apis": {"control": "mqtt", "auth": "jwt"}
+		},
+		"data": {"bundled": false},
+		"purchase_options": ["on_demand"],
+		"pricing": {"currency": "USD", "dimensions": [
+			{"name": "compute.on_demand", "unit": "hour", "price": 0.04}
+		]},
+		"availability": {"stock": "available", "lead_time_days": 0},
+		"links": {"console_url": "https://vendorx.latam/console", "docs_url": "https://vendorx.latam/docs"},
+		"version": "2025-08-01T00:00:00Z"
+	},
+	{
+		"offer_id": "edge-us-tx-020",
+		"market": "mp_clients",
+		"provider": "azure",
+		"product": "fl_client",
+		"region": "us-tx",
+		"zone": "ustx-1",
+		"location": {"type": "edge_site", "city": "Dallas", "iso_subdivision": "US-TX"},
+		"os_image": {"name": "Ubuntu 22.04", "id": "img-ubuntu-2204", "arch": "x86_64"},
+		"capabilities": {
+			"role": "fl_client",
+			"compute": {"vcpus": 6, "memory_gib": 12, "clock_rate": 2.5},
+			"storage": {"type": "ssd", "size_gib": 128, "iops": 5000, "throughput_mb_s": 400},
+			"network": {"perf_tier": "high", "max_bandwidth_gbps": 1.2, "link": "5g"},
+			"limits": {"max_clients": 1, "max_rounds": 700, "max_instances": 450},
+			"apis": {"control": "mqtt", "auth": "jwt"}
+		},
+		"data": {
+			"bundled": true,
+			"assets": [
+				{"asset_id": "edge-traffic-tx-020", "modality": "video", "stats": {"records": 60000, "size_gb": 220, "avg_item_bytes": 38000}, "access": {"method": "mqtt", "endpoint": "mqtts://edge-tx20", "format": "mp4"}, "residency": "US", "license": "first_party"}
+			]
+		},
+		"purchase_options": ["on_demand", "subscription"],
+		"pricing": {"currency": "USD", "dimensions": [
+			{"name": "compute.on_demand", "unit": "hour", "price": 0.06}
+		]},
+		"availability": {"stock": "limited", "lead_time_days": 0},
+		"links": {"console_url": "https://azure.microsoft.com/console", "docs_url": "https://learn.microsoft.com/azure"},
+		"version": "2025-08-01T00:00:00Z"
+	},
+
+	{
+		"offer_id": "aws-ec2-m5.large-use1",
+		"market": "mp_agg",
+		"provider": "aws",
+		"product": "fl_aggregator",
+		"region": "us-east-1",
+		"zone": "use1-az1",
+		"location": {"type": "cloud_region", "city": "Ashburn", "iso_subdivision": "US-VA"},
+		"os_image": {"name": "Amazon Linux 2023", "id": "ami-0945610b37068d87a", "arch": "x86_64"},
+		"capabilities": {
+			"role": "fl_aggregator",
+			"compute": {"vcpus": 2, "memory_gib": 8, "clock_rate": 2.5},
+			"storage": {"type": "ssd", "size_gib": 30, "iops": 3000, "throughput_mb_s": 250},
+			"network": {"perf_tier": "high", "max_bandwidth_gbps": 5.0, "link": "cloud_dc"},
+			"limits": {"max_clients": 200, "max_rounds": 1000},
+			"apis": {"control": "rest", "auth": "sigv4"}
+		},
+		"purchase_options": ["on_demand", "reserved"],
+		"pricing": {"currency": "USD", "dimensions": [
+			{"name": "compute.on_demand", "unit": "hour", "price": 0.096}
+		], "free_tier_eligible": false},
+		"availability": {"stock": "available", "lead_time_days": 0},
+		"links": {"console_url": "https://aws.amazon.com/console", "docs_url": "https://docs.aws.amazon.com"},
+		"version": "2025-08-01T00:00:00Z"
+	},
+	{
+		"offer_id": "gcp-compute-n2-standard-4-use1",
+		"market": "mp_agg",
+		"provider": "gcp",
+		"product": "fl_aggregator",
+		"region": "us-east-1",
+		"zone": "use1-az2",
+		"location": {"type": "cloud_region", "city": "Ashburn", "iso_subdivision": "US-VA"},
+		"os_image": {"name": "Debian 12", "id": "gcp-debian-12", "arch": "x86_64"},
+		"capabilities": {
+			"role": "fl_aggregator",
+			"compute": {"vcpus": 4, "memory_gib": 16, "clock_rate": 2.8},
+			"storage": {"type": "ssd", "size_gib": 50, "iops": 6000, "throughput_mb_s": 400},
+			"network": {"perf_tier": "high", "max_bandwidth_gbps": 10.0, "link": "cloud_dc"},
+			"limits": {"max_clients": 800, "max_rounds": 2000},
+			"apis": {"control": "rest", "auth": "oauth2"}
+		},
+		"purchase_options": ["on_demand"],
+		"pricing": {"currency": "USD", "dimensions": [
+			{"name": "compute.on_demand", "unit": "hour", "price": 0.15}
+		]},
+		"availability": {"stock": "available", "lead_time_days": 0},
+		"links": {"console_url": "https://console.cloud.google.com", "docs_url": "https://cloud.google.com/docs"},
+		"version": "2025-08-01T00:00:00Z"
+	},
+	{
+		"offer_id": "azure-vm-d4s-v5-use1",
+		"market": "mp_agg",
+		"provider": "azure",
+		"product": "fl_aggregator",
+		"region": "us-east-1",
+		"zone": "use1-az3",
+		"location": {"type": "cloud_region", "city": "Richmond", "iso_subdivision": "US-VA"},
+		"os_image": {"name": "Ubuntu 22.04", "id": "img-ubuntu-2204", "arch": "x86_64"},
+		"capabilities": {
+			"role": "fl_aggregator",
+			"compute": {"vcpus": 4, "memory_gib": 16, "clock_rate": 2.7},
+			"storage": {"type": "ssd", "size_gib": 64, "iops": 8000, "throughput_mb_s": 500},
+			"network": {"perf_tier": "high", "max_bandwidth_gbps": 8.0, "link": "cloud_dc"},
+			"limits": {"max_clients": 300, "max_rounds": 1500},
+			"apis": {"control": "rest", "auth": "oauth2"}
+		},
+		"purchase_options": ["on_demand", "reserved"],
+		"pricing": {"currency": "USD", "dimensions": [
+			{"name": "compute.on_demand", "unit": "hour", "price": 0.13}
+		]},
+		"availability": {"stock": "limited", "lead_time_days": 0},
+		"links": {"console_url": "https://portal.azure.com", "docs_url": "https://learn.microsoft.com/azure"},
+		"version": "2025-08-01T00:00:00Z"
+	},
+	{
+		"offer_id": "aws-ec2-c6g.xlarge-euw1",
+		"market": "mp_agg",
+		"provider": "aws",
+		"product": "fl_aggregator",
+		"region": "eu-west-1",
+		"zone": "euw1-az1",
+		"location": {"type": "cloud_region", "city": "Dublin", "iso_subdivision": "IE-D"},
+		"os_image": {"name": "Amazon Linux 2023", "id": "ami-graviton-arm64", "arch": "arm64"},
+		"capabilities": {
+			"role": "fl_aggregator",
+			"compute": {"vcpus": 4, "memory_gib": 8, "clock_rate": 2.9},
+			"storage": {"type": "ssd", "size_gib": 40, "iops": 4000, "throughput_mb_s": 300},
+			"network": {"perf_tier": "high", "max_bandwidth_gbps": 12.0, "link": "cloud_dc"},
+			"limits": {"max_clients": 400, "max_rounds": 1200},
+			"apis": {"control": "grpc", "auth": "sigv4"}
+		},
+		"purchase_options": ["on_demand"],
+		"pricing": {"currency": "EUR", "dimensions": [
+			{"name": "compute.on_demand", "unit": "hour", "price": 0.17}
+		]},
+		"availability": {"stock": "available", "lead_time_days": 0},
+		"links": {"console_url": "https://aws.amazon.com/console", "docs_url": "https://docs.aws.amazon.com"},
+		"version": "2025-08-01T00:00:00Z"
+	},
+
+	{
+		"offer_id": "dataset-us-streetcams-01",
+		"market": "mp_data",
+		"provider": "vendorX",
+		"product": "dataset.bundle",
+		"region": "us-east-1",
+		"zone": "use1-az1",
+		"location": {"type": "cloud_region", "city": "Ashburn", "iso_subdivision": "US-VA"},
+		"capabilities": {"role": "storage"},
+		"data": {
+			"bundled": true,
+			"assets": [
+				{"asset_id": "us-streetcams-01", "modality": "image", "stats": {"records": 5000000, "size_gb": 1000, "avg_item_bytes": 200000}, "access": {"method": "s3", "endpoint": "s3://datasets/streetcams/", "format": "jpg"}, "residency": "US", "license": "third_party"}
+			],
+			"preprocessing": ["resize", "anonymize"],
+			"retention_days": 365
+		},
+		"pricing": {"currency": "USD", "dimensions": [
+			{"name": "data.access_per_million", "unit": "requests", "price": 10.0},
+			{"name": "data.egress_overage", "unit": "gb", "price": 0.05}
+		]},
+		"availability": {"stock": "available", "lead_time_days": 0},
+		"links": {"console_url": "https://data.vendorx.com/console", "docs_url": "https://data.vendorx.com/docs"},
+		"version": "2025-08-01T00:00:00Z"
+	},
+	{
+		"offer_id": "dataset-eu-retail-02",
+		"market": "mp_data",
+		"provider": "vendorX",
+		"product": "dataset.bundle",
+		"region": "eu-central-1",
+		"zone": "euc1-az1",
+		"location": {"type": "cloud_region", "city": "Frankfurt", "iso_subdivision": "DE-HE"},
+		"capabilities": {"role": "storage"},
+		"data": {
+			"bundled": true,
+			"assets": [
+				{"asset_id": "eu-retail-02", "modality": "tabular", "stats": {"records": 20000000, "size_gb": 800, "avg_item_bytes": 40}, "access": {"method": "http", "endpoint": "https://datasets.eu/retail/", "format": "parquet"}, "residency": "EU", "license": "third_party"}
+			]
+		},
+		"pricing": {"currency": "EUR", "dimensions": [
+			{"name": "data.access_per_million", "unit": "requests", "price": 8.0}
+		]},
+		"availability": {"stock": "available", "lead_time_days": 0},
+		"links": {"console_url": "https://data.vendorx.eu/console", "docs_url": "https://data.vendorx.eu/docs"},
+		"version": "2025-08-01T00:00:00Z"
+	},
+	{
+		"offer_id": "dataset-ap-traffic-01",
+		"market": "mp_data",
+		"provider": "telco",
+		"product": "dataset.bundle",
+		"region": "ap-southeast-1",
+		"zone": "apse1-az1",
+		"location": {"type": "cloud_region", "city": "Singapore", "iso_subdivision": "SG-01"},
+		"capabilities": {"role": "storage"},
+		"data": {
+			"bundled": true,
+			"assets": [
+				{"asset_id": "ap-traffic-01", "modality": "timeseries", "stats": {"records": 100000000, "size_gb": 500, "avg_item_bytes": 5}, "access": {"method": "http", "endpoint": "https://datasets.ap/traffic/", "format": "parquet"}, "residency": "SG", "license": "restricted"}
+			]
+		},
+		"pricing": {"currency": "USD", "dimensions": [
+			{"name": "data.access_per_million", "unit": "requests", "price": 12.0}
+		]},
+		"availability": {"stock": "limited", "lead_time_days": 0},
+		"links": {"console_url": "https://telco.example/datasets", "docs_url": "https://telco.example/docs"},
+		"version": "2025-08-01T00:00:00Z"
+	}
+]

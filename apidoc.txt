@@ -1,0 +1,226 @@
+* `/discover`：可按几乎任意键过滤（除 `ui` 这类展示字段外）。
+* `/evaluate`：支持按 **价格 / 速度 / 地区** 等排序。
+* `/match`：接受更抽象的 **SLO** 与 **任务级条件**（如需要的 client 数、数据需求），由 broker 依据规则计算并返回可行组合。
+* `/contract`：保持不变（只返回入口，不负责部署/付款）。
+
+---
+
+# 1 通用 Offer（含“数据打包”）
+
+```json
+{
+  "offer_id": "string",
+  "market": "mp_clients | mp_agg | mp_data",
+  "provider": "aws | gcp | azure | telco | vendorX",
+  "product": "vm | container | function | compute.edge_device | fl_client | fl_aggregator | storage | dataset.bundle",
+  "region": "us-east-1",
+  "zone": "use1-az1",
+  "location": { "type": "cloud_region | edge_site | on_prem", "city": "Austin", "iso_subdivision": "US-TX" },
+
+  "os_image": { "name": "Amazon Linux 2023", "id": "ami-0945610b37068d87a", "arch": "x86_64 | arm64" },
+
+  "capabilities": {
+    "role": "compute | fl_client | fl_aggregator | selector | storage",
+    "compute": { "vcpus": 2, "memory_gib": 1, "clock_rate": 1MHz,
+      "accelerators": [{ "type": "gpu | tpu | inferentia | npu", "model": "T4", "count": 1, "memory_gib": 16 }]
+    },
+    "storage": { "type": "ssd | hdd | object | block", "size_gib": 8, "iops": 3000, "throughput_mb_s": 250 },
+    "network": { "perf_tier": "low | moderate | high", "max_bandwidth_gbps": 0.5, "link": "cloud_dc | 5g | ethernet" },
+    "limits": { "max_clients": 200, "max_rounds": 500 },
+    "apis": { "control": "rest | grpc | mqtt", "auth": "api_key | oauth2 | sigv4 | jwt" }
+  },
+
+  /* —— 这里是“边缘打包了数据”的关键补充 —— */
+  "data": {
+    "bundled": true,                         // 是否附带数据
+    "assets": [
+      {
+        "asset_id": "edge-video-001",
+        "modality": "image | video | text | timeseries | tabular",
+        "stats": { "records": 120000, "size_gb": 350, "avg_item_bytes": 30000 },
+        "access": { "method": "mqtt | s3 | nfs | http", "endpoint": "mqtts://...", "format": "jpg | mp4 | parquet" },
+        "residency": "US | EU | CN",         // 数据所在/合规地域
+        "license": "first_party | third_party | restricted",
+      }
+    ],
+    "preprocessing": ["resize","sample","anonymize"],  // 平台可提供的预处理/脱敏
+    "retention_days": 14                     // 数据保留期（若有）
+  },
+
+  "purchase_options": ["on_demand","spot","reserved","subscription"],
+  "pricing": {
+    "currency": "USD",
+    "dimensions": [
+      { "name": "compute.on_demand",   "unit": "hour",  "price": 0.0124 },
+      { "name": "subscription.month",  "unit": "month", "price": 399   },
+      { "name": "data.egress_overage", "unit": "gb",    "price": 0.08  }   // 超额传输单价（如有）
+    ],
+    "free_tier_eligible": true
+  },
+
+  "availability": { "stock": "available | limited | backorder", "lead_time_days": 0 },
+  "links": { "console_url": "https://provider/console/...", "docs_url": "https://provider/docs/..." },
+  "version": "2025-08-01T00:00:00Z"
+}
+```
+
+> 说明
+>
+> * `data.*` 只在“设备/产品**自带数据**或能**打包获取数据**”时出现；否则可省略或 `bundled: false`。
+> * 价格维度里允许出现数据相关单价（如 `data.egress_overage`、`data.access_per_million` 等），方便以后启用比价。
+
+---
+
+# 2) API（更新后的声明）
+
+为了灵活过滤，我们让 `/discover` 支持 **POST** 带“结构化过滤器”（点号路径 + 操作符），并保持 **GET 简易查询** 两种用法。
+
+## 2.1 `/discover`
+
+### GET（轻量查询）
+
+```
+GET /discover?market=mp_clients,mp_agg&region=us-east-1&capabilities.role=fl_client&data.bundled=true&provider=azure
+```
+
+* 支持对除 `links` 外的大多数 key 进行过滤；多值用逗号分隔；布尔值 `true/false`。
+* 返回：
+
+```json
+{
+  "offers": [ /* Offer... */ ],
+  "paging": { "cursor": "abc123", "has_more": false },
+  "source": { "mp_clients": 42, "mp_agg": 7 }
+}
+```
+
+### POST（结构化过滤）
+
+```
+POST /discover
+{
+  "filter": {
+    "and": [
+      {"eq":  ["market","mp_clients"]},
+      {"in":  ["region", ["us-east-1","us-west-2"]]},
+      {"eq":  ["data.bundled", true]},
+      {"gte": ["capabilities.compute.vcpus", 4]},
+      {"eq":  ["capabilities.apis.control", "mqtt"]}
+    ]
+  },
+  "limit": 200,
+  "cursor": null
+}
+```
+
+---
+
+## 2.2 `/evaluate`（排序/筛选，不做契约）
+
+* 功能：对输入的 offers 或者由 broker 先 `/discover` 的集合，按**价格/速度/地区/数据**等排序或打分后返回候选。
+* 请求：
+
+```json
+{
+  "offers": [ /* 可选：不传则内部先 discover */ ],
+  "sort": [
+    { "by": "pricing.dimensions[name=compute.on_demand].price", "order": "asc" },
+    { "by": "capabilities.compute.vcpus", "order": "desc" }
+  ],
+  "filters": {
+    "region": ["us-east-1","us-west-2"],
+    "data.bundled": true
+  },
+  "topk": 20
+}
+```
+
+* 返回：
+
+```json
+{ "candidates": [ /* Offer 或轻量 Bundle */ ], "count": 20 }
+```
+
+> 说明：这里可以只做**单体 offer**排序；如果需要形成组合，请走 `/match`。
+
+---
+
+## 2.3 `/match`（抽象条件 → 组合结果）
+
+* 功能：接收**任务级/抽象**条件（例如 SLO、需要的 client 数、数据需求），broker 依据逻辑 **构造组合**（clients + aggregator \[+ data]），并校验可行性（比如 `included_transfer_gb` 是否覆盖）。
+* 请求（示例：FL）：
+
+```json
+{
+  "task": "fl",
+  "requirements": {
+    "clients_needed": 50,
+    "rounds": 40,
+    "region_allow": ["us-east-1","us-tx"],
+    "slo": { "p95_ms": 2000 },            // SLO 非 offer 内字段
+    "data": {
+      "bundled_required": true,
+      "modality": ["image","video"],
+      "min_size_gb": 100
+    }
+  },
+  "preferences": {
+    "objective": "balanced",              // cost_min | time_min | reliability_first | balanced
+    "weights": { "time": 0.5, "reliability": 0.5 }   // 现阶段可不含 cost
+  },
+  "topk": 5
+}
+```
+
+* 组合与校验逻辑（示例）
+
+  * 先从 `mp_clients` 选满足 `data.bundled=true` 且 `assets.modality` 命中的 offers；按地区拼到 `clients_needed`。
+  * 再从 `mp_agg` 选一个聚合端，校验 `limits.max_clients` ≥ 50。
+  * 估算**单轮时间**（可用 `typical_model_size(写死某个常见的model size数)/offer.network.max_bandwidth_gbps ` + `data_size*cpu*clock_rate*k(k任务系数，写死比如3)` 的简化规则；若无可用默认）。
+  * 校验 **SLO**：估算 `p95_ms` ≤ 2000
+  * 多目标排序后返回 Top-K。
+* 返回：
+
+```json
+{
+  "candidates": [
+    {
+      "bundle_id": "B1",
+      "clients": [
+        {"offer_id":"edge-us-tx-001", "count": 30},
+        {"offer_id":"edge-us-va-007", "count": 20}
+      ],
+      "aggregator": {"offer_id":"aws-ec2-m5.large-use1"},
+      "data_summary": {
+        "bundled": true,
+        "modalities": ["image","video"],
+        "total_size_gb_est": 520,
+        "included_transfer_gb_total": 200
+      },
+      "est": { "round_time_s": 1.9, "p95_ms": 1500, "success_prob": 0.92 },
+      "notes": ["meets SLO", "transfer may exceed included quota after ~60 rounds"]
+    }
+  ],
+  "fbc": 12,
+  "explanations": [{ "bundle_id":"B1", "why":["bundled data","region fit","best p95"] }]
+}
+```
+
+---
+
+## 2.4 `/contract`（保持不变）
+
+* 请求：`{ "bundle_id": "B1" }`
+* 返回：`ContractPack`（各 marketplace 的 `contract_url / api_endpoints / params_template / steps`）。
+
+  > 仍然**不负责**部署/账务，只交付入口。
+
+---
+
+### 简短总结
+
+* **Offer** 新增 `data.*`，支持“边缘设备/平台打包数据”的场景
+* **/discover** 支持按任意关键字段过滤（GET/POST 两种）。
+* **/evaluate** 专注“排序/筛选”。
+* **/match** 接受抽象 **SLO / 数据需求 / client 数**，由 broker 计算组合并校验可行性。
+* **/contract** 不变，只给入口。
